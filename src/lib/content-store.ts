@@ -252,8 +252,9 @@ async function writeList<T>(env: any, key: string, list: T[]): Promise<boolean> 
 function newId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 }
+// 작성·수정일은 KST 날짜로 찍는다(사이트맵 lastmod 가 실제 변경일과 하루 어긋나지 않게, 2026-12-06)
 function today(): string {
-  return new Date().toISOString().slice(0, 10)
+  return kstToday()
 }
 function slugify(s: string): string {
   const base = (s || '').toString().trim().toLowerCase()

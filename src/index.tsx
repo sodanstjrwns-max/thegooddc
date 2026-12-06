@@ -1115,6 +1115,8 @@ type SmUrl = { loc: string; pri: string; lastmod?: string; img?: { url: string; 
 const smEsc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 // 사이트맵 <loc>는 프로토콜상 퍼센트 인코딩이어야 한다. 이미 인코딩된 부분은 건드리지 않고 한글 등 비ASCII만 인코딩한다.
 const smEncLoc = (s: string) => String(s).replace(/[^\x00-\x7F]+/g, (m) => encodeURIComponent(m))
+// lastmod 는 KST 오늘을 넘지 않게 자른다 — 예약 글·미래 날짜가 들어가면 검색엔진이 '미래 lastmod' 오류로 잡는다(2026-12-06)
+const capLastmod = (d: string) => { const t = kstToday(); return d && d > t ? t : d }
 function urlsetXml(base: string, urls: SmUrl[], withImages = false) {
   const ns = withImages
     ? 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
@@ -1122,7 +1124,7 @@ function urlsetXml(base: string, urls: SmUrl[], withImages = false) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset ${ns}>\n${urls
     .map((u) => {
       const imgTag = u.img ? `\n    <image:image><image:loc>${smEsc(u.img.url)}</image:loc>${u.img.title ? `<image:title>${smEsc(u.img.title)}</image:title>` : ''}${u.img.caption ? `<image:caption>${smEsc(u.img.caption)}</image:caption>` : ''}</image:image>` : ''
-      return `  <url><loc>${base}${smEncLoc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.pri}</priority>${imgTag}</url>`
+      return `  <url><loc>${base}${smEncLoc(u.loc)}</loc>${u.lastmod ? `<lastmod>${capLastmod(u.lastmod)}</lastmod>` : ''}<priority>${u.pri}</priority>${imgTag}</url>`
     })
     .join('\n')}\n</urlset>`
 }
@@ -1261,7 +1263,7 @@ app.get('/sitemap.xml', async (c) => {
   ]
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${maps
     .map(([m, urls]) => {
-      const lm = latestDate(urls.map((u) => u.lastmod))
+      const lm = capLastmod(latestDate(urls.map((u) => u.lastmod)))
       return `  <sitemap><loc>${base}/${m}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}</sitemap>`
     })
     .join('\n')}\n</sitemapindex>`

@@ -100,6 +100,7 @@ const GtmNoscript: FC = () => {
 export const Layout: FC<PropsWithChildren<LayoutProps>> = (props) => {
   const { title, description, path, keywords, ogImage, ogImageAlt, schemas = [], ogType = 'website', noindex = false, article, immersive = false, bare = false, headExtra, children } = props
   const url = canonical(path)
+  const isAdminPath = (path || '').startsWith('/admin')
   const img = ogImage
     ? (/^https?:\/\//.test(ogImage) ? ogImage : canonical(ogImage))
     : canonical('/images/og-default.jpg')
@@ -187,7 +188,9 @@ export const Layout: FC<PropsWithChildren<LayoutProps>> = (props) => {
         {immersive && !bare && <ImmersiveHead />}
         {/* Microsoft Clarity — 스타일시트 다음에 둔다(인라인 스크립트가 CSS 로드를 기다림).
             표준 모드에서 Clarity 가 CSS 적용 전 레이아웃을 읽으면 첫 화면 CLS ~0.29 가 잡혔다 (2026-10-31) */}
-        <script dangerouslySetInnerHTML={{ __html: '(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","yc84cnr6dd");' }} />
+        {/* 관리자 화면(/admin 으로 시작, 로그인 화면 포함)에는 Clarity 를 넣지 않는다 — 상담·예약 화면 녹화 방지(2026-12-06).
+            서버에서 빼고, 브라우저에서도 경로를 한 번 더 확인한다. */}
+        {!isAdminPath && <script dangerouslySetInnerHTML={{ __html: 'location.pathname.indexOf("/admin")!==0&&(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","yc84cnr6dd");' }} />}
 
         {/* JSON-LD */}
         {allSchemas.map((s) => (
