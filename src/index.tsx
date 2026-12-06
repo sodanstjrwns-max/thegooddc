@@ -440,8 +440,8 @@ app.get('/admin/stats', async (c) => {
 })
 
 // Legal pages
-app.get('/privacy', (c) => c.html(legalPage('개인정보처리방침', PRIVACY_TEXT, '/privacy')))
-app.get('/terms', (c) => c.html(legalPage('이용약관', TERMS_TEXT, '/terms')))
+app.get('/privacy', (c) => c.html(legalPage('개인정보처리방침', PRIVACY_TEXT, '/privacy', `${CLINIC.name} 홈페이지에서 수집하는 개인정보 항목과 이용 목적, 보유 기간, 마케팅 정보 수신 동의에 관한 처리방침입니다.`)))
+app.get('/terms', (c) => c.html(legalPage('이용약관', TERMS_TEXT, '/terms', `${CLINIC.name} 홈페이지의 서비스 제공 범위와 의료 정보 안내 원칙 등 이용 조건과 절차를 정한 약관입니다.`)))
 
 // ============================================================
 // API ROUTES
@@ -1664,7 +1664,7 @@ app.notFound((c) => c.html(notFoundPage(), 404))
 export default app
 
 // ===== helpers =====
-function legalPage(title: string, html: string, path?: string) {
+function legalPage(title: string, html: string, path?: string, description?: string) {
   return (
     <>
     {rawHtml('<!DOCTYPE html>')}
@@ -1673,6 +1673,7 @@ function legalPage(title: string, html: string, path?: string) {
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>{title} | {CLINIC.name}</title>
+        {description && <meta name="description" content={description} />}
         <meta name="robots" content="noindex, follow" />
         {path && <link rel="canonical" href={`https://${CLINIC.domain}${path}`} />}
         <link rel="stylesheet" href={`/static/style.css?v=${ASSET_VERSION}`} />
