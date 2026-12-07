@@ -413,11 +413,21 @@
     setInterval(render, 60000); /* 1분마다 갱신 */
   }
 
+  /* ---- 칼럼 대표 그림: 세로로 긴 그림은 폭을 줄여 한 화면 안에 (12/7) ---- */
+  function initColCover() {
+    var img = document.querySelector('.col-cover');
+    if (!img) return;
+    function mark() {
+      if (img.naturalWidth && img.naturalHeight > img.naturalWidth * 1.05) img.classList.add('is-tall');
+    }
+    if (img.complete) mark(); else img.addEventListener('load', mark, { once: true });
+  }
+
   function init() {
     initHeader(); initProgress(); initDrawer(); initReveal(); initCountUp(); initFaq(); initBA(); initAnchors();
     initGlow(); initTilt(); initRing();
     initGrain(); initFableSpine(); initFunnel();
-    initTracking(); initPWA(); initClinicStatus();
+    initTracking(); initPWA(); initClinicStatus(); initColCover();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

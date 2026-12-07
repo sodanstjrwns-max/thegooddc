@@ -393,7 +393,7 @@ export const ColumnListPage: FC<{ columns?: Column[]; mediumPosts?: MediumPost[]
               <a href={`${detailBase}/${c.slug}`} class={`card reveal col-list-card ${c.cover ? 'has-thumb' : ''}`} style="text-decoration:none">
                 {c.cover && (
                   <div class="col-list-thumb">
-                    <img src={c.cover} alt={c.coverAlt || c.title} loading="lazy" width="600" height="315" />
+                    <img src={c.cover} alt={c.coverAlt || c.title} loading="lazy" width="600" height="400" />
                   </div>
                 )}
                 <div class="col-list-body">
@@ -424,7 +424,7 @@ export const ColumnListPage: FC<{ columns?: Column[]; mediumPosts?: MediumPost[]
               <a href={m.link} target="_blank" rel="noopener noreferrer" class={`card reveal col-list-card ${m.cover ? 'has-thumb' : ''}`} style="text-decoration:none">
                 {m.cover && (
                   <div class="col-list-thumb">
-                    <img src={m.cover} alt={m.title} loading="lazy" width="600" height="315" />
+                    <img src={m.cover} alt={m.title} loading="lazy" width="600" height="400" />
                   </div>
                 )}
                 <div class="col-list-body">
@@ -642,7 +642,7 @@ export const ColumnDetailPage: FC<{ slug: string; column?: Column | null; views?
       <Breadcrumb items={[{ name: '홈', path: '/' }, { name: bm.label, path: bm.path }, { name: c.title, path: `${bm.path}/${c.slug}` }]} />
       <section class="sec">
         <div class="container article-body">
-          {c.cover && <img src={c.cover} alt={c.coverAlt || c.title} class="col-cover" loading="eager" width="1200" height="630" />}
+          {c.cover && <img src={c.cover} alt={c.coverAlt || c.title} class="col-cover" loading="eager" width="1200" height="800" />}
           {isColumn && drAuthor && (
           <div style="display:flex;align-items:center;gap:12px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:32px">
             <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--accent));display:grid;place-items:center;color:#fff"><i class="fa-solid fa-user-doctor"></i></div>
