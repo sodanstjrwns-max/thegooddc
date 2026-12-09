@@ -46,6 +46,7 @@ import { setActiveSettings } from './lib/runtime-settings'
 import { listMediumPosts } from './lib/medium'
 import { notifyGoogleIndex, notifyGoogleIndexMany, isGoogleIndexingConfigured } from './lib/google-indexing'
 import { isGoogleCrawler, isGoogleHiddenPath, GOOGLE_HIDE_HEADER } from './lib/google-hide'
+import { installGoogleSitemap } from './lib/google-sitemap'
 
 // 절대 URL 헬퍼 (자동 색인용)
 const SITE_ORIGIN = `https://${CLINIC.domain}`
@@ -69,6 +70,9 @@ type Bindings = {
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
+
+// 구글용 사이트맵 정리 (2026-12-09) — 구글 크롤러에는 가린 주소를 뺀 사이트맵, /sitemap-cleanup.xml 은 서치 콘솔 제출용. 설명은 lib/google-sitemap.ts
+installGoogleSitemap(app, { isCrawler: isGoogleCrawler, isHidden: isGoogleHiddenPath, hiddenSince: '2026-11-10' })
 
 // 구글 전용 검색 제외 (맨 바깥 미들웨어) — 구글 크롤러 + 대상 경로 + 200 HTML 응답에만
 // `X-Robots-Tag: googlebot: noindex` 를 붙인다. 그 밖의 요청은 아무것도 바꾸지 않는다.
