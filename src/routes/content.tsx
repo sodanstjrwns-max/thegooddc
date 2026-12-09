@@ -449,7 +449,8 @@ export const ColumnListPage: FC<{ columns?: Column[]; mediumPosts?: MediumPost[]
 }
 
 // 리치 본문 렌더러: ### → H3, **x** → <strong>, - → <ul>, ![alt](url) → <img>, 일반 줄 → <p>+인링크
-const RichBody: FC<{ text: string; altBase?: string; imgStart?: number }> = ({ text, altBase, imgStart = 0 }) => {
+// h3AsH2: 아직 h2 가 한 번도 안 나온 자리(본문이 ### 로 시작하는 글)의 소제목은 h2 태그로 — 모양은 .ab-h3 로 h3 그대로
+const RichBody: FC<{ text: string; altBase?: string; imgStart?: number; h3AsH2?: boolean }> = ({ text, altBase, imgStart = 0, h3AsH2 = false }) => {
   let imgN = imgStart
   const lines = text.split('\n')
   const out: any[] = []
@@ -492,7 +493,7 @@ const RichBody: FC<{ text: string; altBase?: string; imgStart?: number }> = ({ t
       out.push(<img src={img[2]} alt={alt} style="max-width:100%;border-radius:12px;margin:8px 0" loading="lazy" decoding="async" />)
       continue
     }
-    if (line.startsWith('### ')) { flushList(); out.push(<h3>{line.slice(4)}</h3>); continue }
+    if (line.startsWith('### ')) { flushList(); out.push(h3AsH2 ? <h2 class="ab-h3">{line.slice(4)}</h2> : <h3>{line.slice(4)}</h3>); continue }
     if (line.startsWith('> ')) { flushList(); out.push(<blockquote class="col-quote">{renderInline(line.slice(2))}</blockquote>); continue }
     if (line.startsWith('- ')) { listBuf.push(line.slice(2)); continue }
     flushList()
@@ -688,10 +689,12 @@ export const ColumnDetailPage: FC<{ slug: string; column?: Column | null; views?
           )}
           {(() => {
             let n = 0
+            let seenH2 = false
             return c.body.map((blk) => {
               const start = n
               n += (String(blk.p || '').match(/^\s*!\[/gm) || []).length
-              return (<>{blk.h && <h2>{blk.h}</h2>}<RichBody text={blk.p} altBase={c.title} imgStart={start} /></>)
+              if (blk.h) seenH2 = true
+              return (<>{blk.h && <h2>{blk.h}</h2>}<RichBody text={blk.p} altBase={c.title} imgStart={start} h3AsH2={!seenH2} /></>)
             })
           })()}
           {/* 지역 안내 1문장 — "부산 명지 치과" 허브로 (칼럼·이야기, 본문에 이미 허브 링크가 있으면 생략) */}
