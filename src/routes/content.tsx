@@ -61,7 +61,7 @@ export const CasesPage: FC<{ loggedIn?: boolean; cases?: CaseItem[]; category?: 
       : `비포 / 애프터${page > 1 ? ` ${page}페이지` : ''} | ${CLINIC.name} 강서구 명지 치과`}
     description={catT
       ? `${CLINIC.name} ${catT.shortName} 진료 사례 ${total ?? cases.length}건 — 진료 내용·치료 기간과 진료 전 사진을 공개합니다(진료 후 사진은 회원 공개). 결과에는 개인차가 있습니다.`
-      : '더착한치과의 진료 전후 사례를 확인하세요. 임플란트, 투명교정, 스타일네이트 등 디지털 정밀 진료 케이스를 소개합니다.'}
+      : '더착한치과의 진료 전후 사례를 확인하세요. 임플란트, 투명교정, 스타일네이트 등 디지털 정밀 진료 케이스를 소개합니다. 진료 후 사진은 회원 공개이며, 결과에는 개인차가 있습니다.'}
     path={path}
     keywords={['강서구 치과 전후', '명지 임플란트 후기', '투명교정 전후', '스타일네이트 전후']}
     schemas={[breadcrumbSchema(crumbs), collection]}
@@ -502,6 +502,25 @@ const RichBody: FC<{ text: string; altBase?: string; imgStart?: number }> = ({ t
   return <>{out}</>
 }
 
+/** 글 상세 description (2026-12-09 구조 점검: 70~160자)
+ *  - 요약이 비었으면 본문 핵심 답변(화면의 「핵심 답변」과 같은 문장)을 쓴다
+ *  - 160자를 넘으면 문장 끝에서 자른다(없으면 152자 + …)
+ *  - 70자 미만이면 글 제목·게시판(작성 의료진)·병원명·주소를 덧붙인다 */
+function metaDescFor(excerpt: string, title: string, label: string, fallback = ''): string {
+  const ex = String(excerpt || fallback || '').replace(/\s+/g, ' ').trim()
+  if (ex.length > 160) {
+    const cut = ex.slice(0, 155)
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('다. '), cut.lastIndexOf('? '))
+    return end >= 80 ? cut.slice(0, end + 1).trim() : ex.slice(0, 152).trim() + '…'
+  }
+  if (ex.length >= 70) return ex
+  const base = ex && ex !== title ? (/[.!?。…]$/.test(ex) ? ex : `${ex}.`) : ''
+  const withTitle = `${base} 「${title}」 — ${CLINIC.name} ${label}. ${CLINIC.address}.`.trim()
+  if (withTitle.length <= 155) return withTitle
+  const short = `${base} ${CLINIC.name} ${label}. ${CLINIC.address}.`.trim()
+  return short.length >= 70 ? short.slice(0, 155) : withTitle.slice(0, 152).trim() + '…'
+}
+
 /**
  * 글 끝 상담 블록 — 백과사전·칼럼 상세 본문 끝(관련 글 목록 위)에 한 번.
  * 기존 .card / .btn 컴포넌트와 색 토큰만 사용. 버튼은 clinic.ts 에 정의된 채널만(예약·네이버 예약·전화).
@@ -509,7 +528,7 @@ const RichBody: FC<{ text: string; altBase?: string; imgStart?: number }> = ({ t
  */
 const ArticleEndCta: FC = () => (
   <aside class="card article-end-cta" aria-label="진료 문의" style="margin-top:32px;padding:clamp(22px,5vw,34px)">
-    <h3 style="margin:0 0 10px">직접 확인이 필요하다면</h3>
+    <h2 class="ab-h3" style="margin:0 0 10px">직접 확인이 필요하다면</h2>
     <p style="margin:0 0 20px;color:var(--ink-soft)">이 글은 일반 정보입니다. 내 상태는 진료실에서 확인해야 정확합니다. 진료 시간 안에 {CLINIC.name}로 문의해 주세요.</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px">
       <a href="/reservation" class="btn btn-primary" data-cta="article-end" data-track="reservation" data-track-loc="article-end"><i class="fa-regular fa-calendar-check"></i> 예약하기</a>
@@ -620,7 +639,7 @@ export const ColumnDetailPage: FC<{ slug: string; column?: Column | null; views?
   return (
     <Layout
       title={isColumn ? `${c.title} | ${CLINIC.name}` : `${c.title} | ${CLINIC.name} ${bm.label}`}
-      description={c.excerpt}
+      description={metaDescFor(c.excerpt, c.title, isColumn ? (drAuthor ? `${drAuthor.name} ${drAuthor.title} 칼럼` : bm.label) : bm.label, summary)}
       path={path}
       noindex={noindex}
       ogType="article"
@@ -704,7 +723,7 @@ export const ColumnDetailPage: FC<{ slug: string; column?: Column | null; views?
           {isColumn && <ArticleEndCta />}
           {isColumn && (
           <div class="related-box">
-            <h3><i class="fa-solid fa-link" style="color:var(--brand);margin-right:8px"></i>{drAuthor ? '관련 진료 · 작성 의료진' : '관련 진료'}</h3>
+            <h2 class="ab-h3"><i class="fa-solid fa-link" style="color:var(--brand);margin-right:8px"></i>{drAuthor ? '관련 진료 · 작성 의료진' : '관련 진료'}</h2>
             <div class="chip-row">
               {t && <a href={`/treatments/${t.slug}`} class="chip"><i class={`fa-solid fa-${t.icon}`}></i> {t.shortName} 진료 안내</a>}
               {t && relatedCases.length > 0 && <a href={`/cases?category=${t.slug}`} class="chip"><i class="fa-solid fa-images"></i> {t.shortName} 비포/애프터</a>}
@@ -712,7 +731,7 @@ export const ColumnDetailPage: FC<{ slug: string; column?: Column | null; views?
             </div>
             {related.length > 0 && (
               <>
-                <h3 style="margin-top:24px">함께 읽으면 좋은 칼럼</h3>
+                <h2 class="ab-h3" style="margin-top:24px">함께 읽으면 좋은 칼럼</h2>
                 <ul class="col-link-list">
                   {related.map((r) => <li><a href={`/column/${r.slug}`}>{r.title}</a></li>)}
                 </ul>
@@ -720,7 +739,7 @@ export const ColumnDetailPage: FC<{ slug: string; column?: Column | null; views?
             )}
             {relatedCases.length > 0 && (
               <>
-                <h3 style="margin-top:24px">관련 비포/애프터 사례</h3>
+                <h2 class="ab-h3" style="margin-top:24px">관련 비포/애프터 사례</h2>
                 <ul class="col-link-list">
                   {relatedCases.map((cs) => <li><a href={`/cases/${cs.id}`}>{caseHeadline(cs, getTreatment(cs.category)?.shortName)}</a></li>)}
                 </ul>

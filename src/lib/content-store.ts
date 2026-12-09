@@ -58,19 +58,19 @@ export const BOARDS: Record<BoardKind, BoardMeta> = {
   column: {
     kind: 'column', path: '/column', label: '원장 칼럼', badge: 'COLUMN', icon: 'pen-nib',
     heroTitle: '원장 칼럼', heroDesc: '정확한 치과 정보를 직접 전합니다. 검증된 내용으로 건강한 선택을 돕겠습니다.',
-    metaDesc: '더착한치과 원장 칼럼입니다. 임플란트, 교정, 심미치료에 대한 정확한 정보를 전합니다.',
+    metaDesc: '더착한치과 원장 칼럼입니다. 임플란트, 교정, 심미치료에 대한 정확한 정보를 전합니다. 부산 강서구 명지오션시티4로 59 스타빌딩 6층, 문의 051-203-2875.',
     keywords: ['치과 칼럼', '임플란트 정보', '강서구 치과 블로그', '명지 치과 칼럼'],
   },
   reviews: {
     kind: 'reviews', path: '/reviews-board', label: '치료 후기', badge: 'REVIEWS', icon: 'comment-dots',
     heroTitle: '치료 후기', heroDesc: '더착한치과에서 진료받으신 분들이 직접 남겨주신 소중한 후기입니다.',
-    metaDesc: '부산 강서구 명지 더착한치과 치료 후기 게시판. 임플란트·교정·심미치료 등 실제 진료 경험담을 확인하실 수 있습니다.',
+    metaDesc: '부산 강서구 명지 더착한치과 치료 후기 게시판. 임플란트·교정·심미치료 등 실제 진료 경험담을 확인하실 수 있습니다. 치료 결과는 개인의 구강 상태에 따라 다를 수 있습니다.',
     keywords: ['더착한치과 후기', '강서구 치과 후기', '명지 임플란트 후기', '명지 치과 후기'],
   },
   story: {
     kind: 'story', path: '/story-board', label: '치과 이야기', badge: 'STORY', icon: 'heart',
     heroTitle: '치과 이야기', heroDesc: '더착한치과의 일상, 소식, 그리고 감사한 마음을 나눕니다.',
-    metaDesc: '부산 강서구 명지 더착한치과의 병원 소식과 일상 이야기. 진료 외의 따뜻한 순간들을 전합니다.',
+    metaDesc: '부산 강서구 명지 더착한치과의 병원 소식과 일상 이야기. 진료 외의 따뜻한 순간들을 전합니다. 명지오션시티4로 59 스타빌딩 6층, 문의 051-203-2875.',
     keywords: ['더착한치과 소식', '강서구 치과 이야기', '명지 치과 일상'],
   },
 }
