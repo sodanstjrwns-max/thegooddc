@@ -46,6 +46,7 @@ import { setActiveSettings } from './lib/runtime-settings'
 import { listMediumPosts } from './lib/medium'
 import { notifyGoogleIndex, notifyGoogleIndexMany, isGoogleIndexingConfigured } from './lib/google-indexing'
 import { isGoogleCrawler, isGoogleHiddenPath, GOOGLE_HIDE_HEADER } from './lib/google-hide'
+import { reviewPage } from './routes/review'
 import { installGoogleSitemap } from './lib/google-sitemap'
 
 // 절대 URL 헬퍼 (자동 색인용)
@@ -185,6 +186,8 @@ app.get('/faq', (c) => c.html(<FaqPage />))
 app.get('/pricing', async (c) => c.html(<PricingPage doc={toPublic(await loadFees(c.env))} />))
 app.get('/notice', async (c) => c.html(<NoticePage notices={await listNotices(c.env)} />))
 app.get('/reservation', (c) => c.html(<ReservationPage />))
+// 리뷰 안내(QR 전용, 검색 제외) — 로그인·저장·측정 없음
+app.get('/review', (c) => c.html(reviewPage(c.req.query('lang')), 200, { 'X-Robots-Tag': 'noindex, nofollow' }))
 // 게시판 목록: 서버 페이지네이션 ?page=N (a 태그 링크, ?page=1·범위 밖은 목록으로 301) — PFWE 칼럼 표준 A5
 const BOARD_PER_PAGE = 12
 async function renderBoardList(c: any, board: BoardKind) {
