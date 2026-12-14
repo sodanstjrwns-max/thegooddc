@@ -30,7 +30,7 @@ const T: Record<string, Copy> = {
     ask: '쓰기 전에 떠올려 보세요',
     qs: ['어떤 치료를 받으셨나요?', '오시기 전에 걱정한 점이 있었나요?', '설명과 치료 과정은 어땠나요?', '기억에 남거나 아쉬웠던 점은요?'],
     memo: '여기에 먼저 적어 보셔도 됩니다', memoHint: '겪으신 그대로, 짧게 쓰셔도 괜찮습니다.',
-    memoSafe: '이 글은 지금 보시는 화면에만 있고 병원으로 전송되지 않습니다.', count: '자',
+    memoSafe: '이 글은 지금 화면에만 있습니다.\n병원으로 전송되지 않습니다.', count: '자',
     go: '남길 곳을 골라 주세요',
     google: '구글에 남기기', googleNote: '구글 로그인이 필요합니다',
     naver: '네이버에 남기기', naverNote: '네이버 로그인과 방문 인증이 필요합니다',
@@ -44,7 +44,7 @@ const T: Record<string, Copy> = {
     ask: 'Before you write, think about',
     qs: ['What treatment did you have?', 'Was anything worrying you beforehand?', 'How were the explanation and the treatment?', 'What stood out, good or bad?'],
     memo: 'You can draft it here first', memoHint: 'In your own words. Short is fine.',
-    memoSafe: 'This text stays on your screen. It is not sent to the clinic.', count: 'characters',
+    memoSafe: 'This text stays on your screen.\nIt is not sent to the clinic.', count: 'characters',
     go: 'Choose where to post',
     google: 'Post on Google', googleNote: 'Google sign-in required',
     naver: 'Post on Naver', naverNote: 'Naver sign-in and proof of visit required',
@@ -58,7 +58,7 @@ const T: Record<string, Copy> = {
     ask: '动笔之前，可以先回想一下',
     qs: ['您接受了什么治疗？', '来之前有什么担心吗？', '说明和治疗过程怎么样？', '有什么印象深刻或觉得不足的地方？'],
     memo: '可以先在这里写下来', memoHint: '按您的实际经历写即可，简短也没关系。',
-    memoSafe: '这段文字只保留在当前页面，不会发送给医院。', count: '字',
+    memoSafe: '这段文字只保留在当前页面，\n不会发送给医院。', count: '字',
     go: '请选择发布的平台',
     google: '在 Google 发布', googleNote: '需要登录 Google',
     naver: '在 Naver 发布', naverNote: '需要登录 Naver 并验证就诊',
@@ -72,7 +72,7 @@ const T: Record<string, Copy> = {
     ask: '書く前に、思い出してみてください',
     qs: ['どんな治療を受けましたか？', '来る前に心配だったことはありますか？', '説明や治療の流れはいかがでしたか？', '印象に残った点、気になった点は？'],
     memo: 'まずここに書いてみてもかまいません', memoHint: '感じたままで、短くても大丈夫です。',
-    memoSafe: 'この文章は今の画面にだけ残り、病院には送信されません。', count: '文字',
+    memoSafe: 'この文章は今の画面にだけ残ります。\n病院には送信されません。', count: '文字',
     go: '投稿先をお選びください',
     google: 'Google に投稿する', googleNote: 'Google へのログインが必要です',
     naver: 'Naver に投稿する', naverNote: 'Naver へのログインと来院の確認が必要です',
@@ -90,6 +90,8 @@ const CSS = `
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--cy);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Hiragino Sans","PingFang SC","Noto Sans CJK KR",system-ui,sans-serif;font-size:17px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 :lang(zh-Hans),:lang(ja){word-break:normal}
+html[lang=zh-Hans] body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
+html[lang=ja] body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif}
 h1,h2,p,ol{margin:0;padding:0}ol{list-style:none}a{color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .pg{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr}
@@ -164,7 +166,7 @@ export function reviewPage(langParam?: string): string {
 <div class="hd"><h1>${t.h1.map((s) => `<span>${e(s)}</span>`).join(' ')}</h1><p class="lead">${t.lead.map((s) => `<span>${e(s)}</span>`).join(' ')}</p></div></header>
 <main class="sheet"><div class="in">
 <section><h2>${e(t.ask)}</h2><ol class="qs">${t.qs.map((q) => `<li>${e(q)}</li>`).join('')}</ol></section>
-<section class="memo"><label for="memo">${e(t.memo)}</label><textarea id="memo" maxlength="3000" autocomplete="off" placeholder="${e(t.memoHint)}" aria-describedby="safe"></textarea><div class="row"><span id="safe">${e(t.memoSafe)}</span><b><span id="cnt">0</span> ${e(t.count)}</b></div></section>
+<section class="memo"><label for="memo">${e(t.memo)}</label><textarea id="memo" maxlength="3000" autocomplete="off" placeholder="${e(t.memoHint)}" aria-describedby="safe"></textarea><div class="row"><span id="safe">${e(t.memoSafe).split('\n').join('<br>')}</span><b><span id="cnt">0</span> ${e(t.count)}</b></div></section>
 <section class="wide"><h2>${e(t.go)}</h2><div class="go">${go('google', GOOGLE_REVIEW)}${go('naver', NAVER_REVIEW)}</div></section>
 <p class="care wide">${t.care.map((s) => `<span>${e(s)}</span>`).join(' ')}</p>
 <footer class="foot wide"><span>${e(name)}</span><a href="tel:${CLINIC.phoneRaw}">${CLINIC.phone}</a><a href="/">${e(t.home)}</a></footer>
