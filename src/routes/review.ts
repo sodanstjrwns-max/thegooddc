@@ -75,7 +75,7 @@ const T: Record<string, Copy> = {
     memoSafe: 'この文章は今の画面にだけ残ります。\n病院には送信されません。', count: '文字',
     go: '投稿先をお選びください',
     google: 'Google に投稿する', googleNote: 'Google へのログインが必要です',
-    naver: 'Naver に投稿する', naverNote: 'Naver へのログインと来院の確認が必要です',
+    naver: 'Naver に投稿する', naverNote: 'Naver ログインと来院確認が必要です',
     copied: 'コピーしました。開いた画面に貼り付けてください。', copyFail: '文章を長押ししてコピーし、貼り付けてください。',
     care: ['感想の投稿は任意です。', 'お名前や電話番号などの個人情報は書かないでください。'], home: 'ホームページ',
   },
